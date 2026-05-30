@@ -1,4 +1,11 @@
-import { signupAccount, loginAccount } from './auth.service.js';
+import {
+  signupAccount,
+  loginAccount,
+  googleAuthAccount,
+  verifyEmailAccount,
+  requestEmailVerificationAccount,
+  logoutAccount,
+} from './auth.service.js';
 
 export async function signup(req, res) {
   const result = await signupAccount({
@@ -9,7 +16,7 @@ export async function signup(req, res) {
 
   return res.status(201).json({
     success: true,
-    message: 'Account created successfully',
+    message: result.message,
     data: result,
   });
 }
@@ -28,9 +35,49 @@ export async function login(req, res) {
   });
 }
 
-export async function logout(req, res) {
+export async function googleAuth(req, res) {
+  const result = await googleAuthAccount({
+    credential: req.body.credential,
+    ipAddress: req.ip,
+    userAgent: req.get('user-agent') ?? null,
+  });
+
   return res.status(200).json({
     success: true,
-    message: 'Logout is client-side for JWT. Clear the token on the frontend.',
+    message: 'Google sign-in successful',
+    data: result,
+  });
+}
+
+export async function verifyEmail(req, res) {
+  const result = await verifyEmailAccount({
+    body: req.body,
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: result.message,
+    data: result,
+  });
+}
+
+export async function requestEmailVerification(req, res) {
+  const result = await requestEmailVerificationAccount({
+    body: req.body,
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: result.message,
+    data: result,
+  });
+}
+
+export async function logout(req, res) {
+  const result = await logoutAccount();
+
+  return res.status(200).json({
+    success: true,
+    message: result.message,
   });
 }

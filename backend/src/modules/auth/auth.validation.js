@@ -80,3 +80,46 @@ export function validateLoginPayload(body = {}) {
     password,
   };
 }
+
+export function validateGooglePayload(body = {}) {
+  const credential = normalizeString(body.credential);
+
+  if (!credential) {
+    throw new ApiError(400, 'credential is required');
+  }
+
+  return { credential };
+}
+
+export function validateEmailVerificationPayload(body = {}) {
+  const token = normalizeString(body.token);
+  const code = normalizeString(body.code);
+  const email = normalizeString(body.email).toLowerCase();
+
+  if (!token && !(code && email)) {
+    throw new ApiError(
+      400,
+      'Provide either token, or both code and email'
+    );
+  }
+
+  return {
+    token: token || null,
+    code: code || null,
+    email: email || null,
+  };
+}
+
+export function validateRequestVerificationPayload(body = {}) {
+  const email = normalizeString(body.email).toLowerCase();
+
+  if (!email) {
+    throw new ApiError(400, 'Email is required');
+  }
+
+  if (!isEmail(email)) {
+    throw new ApiError(400, 'Email format is invalid');
+  }
+
+  return { email };
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <meta name="google-signin-client_id" content="288040996661-uaad31ovqvgjsb9s9kpkt5lffs1trvhr.apps.googleusercontent.com" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <div id="buttonDiv"></div>
+
+    <script>
+      function handleCredentialResponse(response) {
+        console.log("GOOGLE CREDENTIAL:", response.credential);
+      }
+
+      window.onload = function () {
+        google.accounts.id.initialize({
+          client_id: "288040996661-uaad31ovqvgjsb9s9kpkt5lffs1trvhr.apps.googleusercontent.com",
+          callback: handleCredentialResponse,
+        });
+
+        google.accounts.id.renderButton(
+          document.getElementById("buttonDiv"),
+          { theme: "outline", size: "large" }
+        );
+
+        google.accounts.id.prompt();
+      };
+    </script>
+  </body>
+</html>

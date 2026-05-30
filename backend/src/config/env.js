@@ -11,6 +11,10 @@ if (!process.env.JWT_ACCESS_SECRET) {
   throw new Error('Missing required .env value: JWT_ACCESS_SECRET');
 }
 
+if (!process.env.GOOGLE_CLIENT_ID) {
+  throw new Error('Missing required .env value: GOOGLE_CLIENT_ID');
+}
+
 const bcryptSaltRounds = Number(process.env.BCRYPT_SALT_ROUNDS ?? 10);
 
 if (!Number.isInteger(bcryptSaltRounds) || bcryptSaltRounds < 8) {
@@ -41,4 +45,5 @@ export const env = {
   jwtAccessSecret: process.env.JWT_ACCESS_SECRET,
   jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN ?? '1d',
   bcryptSaltRounds,
+  googleClientId: process.env.GOOGLE_CLIENT_ID,
 };

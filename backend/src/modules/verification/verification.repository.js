@@ -1,4 +1,5 @@
 import { pool } from '../../db/pool.js';
+import { VERIFICATION_PURPOSE } from '../../config/constants.js';
 
 export async function createChallenge(db, payload) {
   const {
@@ -42,11 +43,7 @@ export async function createChallenge(db, payload) {
   return rows[0];
 }
 
-export async function findPendingChallengeByTokenHash(
-  tokenHash,
-  purpose,
-  db = pool
-) {
+export async function findPendingChallengeByTokenHash(tokenHash, db = pool) {
   const { rows } = await db.query(
     `
       SELECT
@@ -64,19 +61,69 @@ export async function findPendingChallengeByTokenHash(
         metadata
       FROM auth_challenges
       WHERE token_hash = $1
-        AND purpose = $2
         AND status = 'pending'
         AND expires_at > now()
       LIMIT 1
     `,
-    [tokenHash, purpose]
+    [tokenHash]
   );
 
   return rows[0] ?? null;
 }
 
-export async function markChallengeVerified(db, challengeId) {
+export async function findPendingChallengeByCodeHash(codeHash, destination, db = pool) {
   const { rows } = await db.query(
+    `
+      SELECT
+        id,
+        account_id,
+        purpose,
+        destination,
+        code_hash,
+        token_hash,
+        status,
+        expires_at,
+        verified_at,
+        created_at,
+        updated_at,
+        metadata
+      FROM auth_challenges
+      WHERE code_hash = $1
+        AND destination = $2
+        AND status = 'pending'
+        AND expires_at > now()
+      LIMIT 1
+    `,
+    [codeHash, destination]
+  );
+
+  return rows[0] ?? null;
+}
+
+export async function revokePendingChallengesForAccount(
+  client,
+  accountId,
+  purpose = VERIFICATION_PURPOSE.EMAIL_VERIFICATION
+) {
+  const { rows } = await client.query(
+    `
+      UPDATE auth_challenges
+      SET
+        status = 'revoked',
+        updated_at = now()
+      WHERE account_id = $1
+        AND purpose = $2
+        AND status = 'pending'
+      RETURNING id
+    `,
+    [accountId, purpose]
+  );
+
+  return rows;
+}
+
+export async function markChallengeVerified(client, challengeId) {
+  const { rows } = await client.query(
     `
       UPDATE auth_challenges
       SET
