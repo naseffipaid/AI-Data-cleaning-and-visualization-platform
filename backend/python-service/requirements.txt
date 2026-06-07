@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+python-multipart
+duckdb
+polars
+pyarrow
+openpyxl
+xlrd
+pymupdf
+python-docx
