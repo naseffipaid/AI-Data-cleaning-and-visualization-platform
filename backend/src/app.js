@@ -11,6 +11,7 @@ import adminAccountsRoutes from './modules/admin-accounts/admin-accounts.routes.
 import { errorMiddleware } from './middleware/error.middleware.js';
 import { notFoundMiddleware } from './middleware/notFound.middleware.js';
 import workspacesRoutes from './modules/workspaces/workspaces.routes.js';
+import filesRoutes from './modules/files/files.routes.js';
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.use('/api/v1/accounts', accountsRoutes);
 app.use('/api/v1/rbac', rbacRoutes);
 app.use('/api/v1/admin', adminAccountsRoutes);
 app.use('/api/v1/workspaces', workspacesRoutes);
+app.use('/api/v1', filesRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
